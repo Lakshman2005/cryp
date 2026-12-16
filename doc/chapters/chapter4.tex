@@ -1,0 +1,175 @@
+\chapter{Implementation}
+
+\section{Technical Stack}
+The implementation of CryptoForge leverages a heterogeneous technology stack to optimize for performance, security, and user experience.
+
+\begin{itemize}
+    \item \textbf{C++17}: Used for the core cryptographic engine. C++ was selected for its low-level memory management, zero-overhead abstractions, and high-performance I/O capabilities.
+    \item \textbf{OpenSSL 3.0}: Provides the underlying cryptographic primitives. The EVP (Envelope) API is used to ensure that the implementation is robust, vetted, and future-proof.
+    \item \textbf{Python 3.8+}: Used for the Machine Learning and backend data processing. Python's rich ecosystem (Scikit-Learn, Pandas) facilitates rapid development of the neural engine.
+    \item \textbf{React.js \& Vite}: Power the "Cyber-Nexus" dashboard. React allows for a component-based UI, while Vite ensures fast development cycles and optimized production builds.
+    \item \textbf{CMake}: Serves as the cross-platform build system, managing dependencies and compilation flags across Windows, Linux, and macOS.
+\end{itemize}
+
+\section{Module Descriptions}
+
+\subsection{AES Engine Implementation}
+The AES engine utilizes the \texttt{EVP\_CIPHER\_CTX} structure from OpenSSL. It follows a strictly controlled lifecycle:
+\begin{enumerate}
+    \item \textbf{Context Initialization}: Allocating memory for the cipher context.
+    \item \textbf{Cipher Selection}: Choosing between AES-128-CBC and AES-256-CBC based on user input.
+    \item \textbf{Key and IV Set}: Applying the 128/256-bit key and a randomly generated IV.
+    \item \textbf{Buffered Update}: Processing file chunks using \texttt{EVP\_EncryptUpdate}.
+    \item \textbf{Finalization}: Applying PKCS\#7 padding in the \texttt{EVP\_EncryptFinal} step.
+\end{enumerate}
+
+\subsection{Detailed AES Round Transformations}
+The Advanced Encryption Standard (AES) consists of several rounds of transformation. For AES-128, there are 10 rounds; for AES-256, there are 14. Each round (except the final one) consists of four stages:
+
+\subsubsection{SubBytes Transformation}
+The SubBytes stage is a non-linear byte substitution that operates independently on each byte of the state using a substitution table (S-box). This S-box is derived from the multiplicative inverse over $GF(2^8)$.
+
+\begin{equation}
+S_{i,j} = S-box(state_{i,j})
+\end{equation}
+
+\subsubsection{ShiftRows Transformation}
+In the ShiftRows stage, the bytes in the last three rows of the state are cyclically shifted:
+\begin{itemize}
+    \item Row 0 is not shifted.
+    \item Row 1 is shifted 1 byte to the left.
+    \item Row 2 is shifted 2 bytes to the left.
+    \item Row 3 is shifted 3 bytes to the left.
+\end{itemize}
+
+\subsubsection{MixColumns Transformation}
+The MixColumns stage operates on the state column-by-column, treating each column as a four-term polynomial over $GF(2^8)$. The columns are multiplied modulo $x^4 + 1$ with a fixed polynomial $a(x)$:
+\begin{equation}
+a(x) = \{03\}x^3 + \{01\}x^2 + \{01\}x + \{02\}
+\end{equation}
+
+\subsubsection{AddRoundKey Transformation}
+In the AddRoundKey stage, a Round Key is combined with the state using a simple bitwise XOR operation. Each Round Key is derived from the main cipher key using the Rijndael key schedule.
+
+\begin{equation}
+State_{new} = State_{old} \oplus RoundKey
+\end{equation}
+
+\subsection{Key Schedule and Expansion}
+The AES key expansion algorithm takes as input a 4-word (128-bit) or 8-word (256-bit) key and produces a linear array of words, providing a recursive key for each round. This ensures that a single-bit difference in the master key propagates to all round keys.
+
+\subsubsection{Key-Dependent XOR Generator}
+This module implements a dynamic security layer. Unlike standard XOR which uses a static key, this module generates a 256-entry transformation table using the Fisher-Yates shuffle algorithm. The shuffle is seeded deterministically using a SHA-256 hash of the master key, ensuring that the same key always produces the same table for decryption.
+
+\subsection{Neural Engine (Python)}
+The "Fraud Guard" subsystem is implemented as a standalone inference engine.
+
+\subsubsection{Text Preprocessing}
+Input job descriptions are processed through a pipeline:
+\begin{itemize}
+    \item \textbf{Normalization}: Converting all text to lowercase.
+    \item \textbf{Noise Removal}: Using Regular Expressions to remove special characters and punctuation.
+    \item \textbf{Stopword Filtering}: Removing common English words (e.g., "the", "is", "at") using the NLTK library.
+\end{itemize}
+
+\subsubsection{Feature Extraction}
+The system uses the \texttt{TfidfVectorizer} to transform text into numerical vectors. We limit the feature space to the top 5,000 most significant terms to balance accuracy and inference speed.
+
+\subsection{Web Dashboard (React)}
+The dashboard is designed with a "Cyberpunk" aesthetic, utilizing glassmorphism and glow effects to create a premium feel. It communicates with the backend via RESTful endpoints (simulated or real) to trigger encryption and fraud analysis tasks.
+
+\section{Algorithmic Logic}
+
+\subsection{Deterministic Table Shuffle}
+The XOR table generation follows the logic in Algorithm 4.1.
+
+\begin{algorithm}
+\caption{Key-Dependent XOR Table Generation}
+\begin{algorithmic}[1]
+\REQUIRE Master Key $K$
+\ENSURE Shuffle Table $T[256]$
+\STATE $hash \gets SHA256(K)$
+\STATE $seed \gets convertToUint32(hash[0..3])$
+\STATE $rng \gets seededRandom(seed)$
+\STATE $T \gets [0, 1, 2, ..., 255]$
+\FOR{$i = 255$ down to $1$}
+    \STATE $j \gets rng.next(0, i)$
+    \STATE $swap(T[i], T[j])$
+\ENDFOR
+\RETURN $T$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Fraud Detection Inference}
+The Random Forest classifier uses an ensemble of 100 decision trees to reach a consensus on the input text. Each tree is trained on a bootstrap sample of the dataset, and the final prediction is based on the majority vote (mode) of the individual tree outputs.
+
+\section{Resource Management (RAII)}
+A core implementation detail is the use of Resource Acquisition Is Initialization (RAII). In the C++ core, we use \texttt{std::unique\_ptr} with custom deleters for all OpenSSL objects:
+
+\begin{verbatim}
+using EVP_CIPHER_CTX_ptr = std::unique_ptr<EVP_CIPHER_CTX, 
+                           decltype(&EVP_CIPHER_CTX_free)>;
+EVP_CIPHER_CTX_ptr ctx(EVP_CIPHER_CTX_new(), EVP_CIPHER_CTX_free);
+\end{verbatim}
+
+This ensures that even if an exception occurs during the encryption of a 10GB file, all cryptographic contexts are securely cleared and memory is released.
+
+\subsection{Cyber-Nexus Dashboard (React)}
+The "Cyber-Nexus" dashboard is the primary interface for users. It is designed to be highly interactive and informative.
+
+\subsubsection{Component Architecture}
+The dashboard is composed of several reusable React components:
+\begin{itemize}
+    \item \textbf{GlassPanel}: A wrapper component that provides the glassmorphism aesthetic using backdrop filters.
+    \item \textbf{GlowOrb}: Decorative background elements that provide dynamic lighting effects.
+    \item \textbf{CryptoForm}: Handles the input for files and keys, providing real-time validation.
+    \item \textbf{StatsGrid}: Displays live performance metrics (throughput, uptime, protection stats).
+\end{itemize}
+
+\subsubsection{State Management}
+Local state is managed using React Hooks (\texttt{useState}, \texttt{useEffect}). This ensures that the UI stays in sync with the cryptographic operations without the overhead of external libraries like Redux for this specific project scale.
+
+\subsection{Fraud Guard NLP Pipeline}
+The NLP pipeline in the Neural Engine is critical for the accuracy of the fraud detection model.
+
+\subsubsection{Tokenization and Vectorization}
+After text cleaning, the data is tokenized into individual words. We apply \textbf{TF-IDF Vectorization} with the following parameters:
+\begin{itemize}
+    \item \texttt{max\_features=5000}: Selecting the 5000 most frequent and meaningful terms across the dataset.
+    \item \texttt{stop\_words='english'}: Removing common filler words.
+    \item \texttt{ngram\_range=(1, 2)}: Capturing both single words and common two-word phrases (e.g., "urgent hire").
+\end{itemize}
+
+\subsubsection{Random Forest Hyperparameters}
+The model is configured with:
+\begin{itemize}
+    \item \texttt{n\_estimators=100}: Using 100 decision trees to ensure robustness and reduce variance.
+    \item \texttt{random\_state=42}: For reproducibility of results across different training runs.
+    \item \texttt{n\_jobs=-1}: Parallelizing the training process across all available CPU cores.
+\end{itemize}
+
+\section{System Workflow: The Full Pipeline}
+Figure 4.2 illustrates the complete end-to-end workflow from file upload to security analytics update.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[node distance=2.5cm, auto, >=stealth, 
+        block/.style={rectangle, draw, fill=blue!5, text width=2.5cm, align=center, minimum height=1.2cm, rounded corners},
+        cloud/.style={ellipse, draw, fill=green!5, text width=2.5cm, align=center, minimum height=1.2cm}]
+        
+        \node[block] (upload) {File Upload};
+        \node[block, right=of upload] (crypto) {Crypto Engine\\(C++ Core)};
+        \node[block, below=of crypto] (ml) {Neural Engine\\(Python Backend)};
+        \node[cloud, right=of crypto] (disk) {Encrypted File\\on Disk};
+        \node[block, left=of ml] (dashboard) {Cyber-Nexus\\Analytics};
+        
+        \draw[->, thick] (upload) -- (crypto);
+        \draw[->, thick] (crypto) -- (disk);
+        \draw[->, thick] (crypto) -- (ml);
+        \draw[->, thick] (ml) -- (dashboard);
+    \end{tikzpicture}
+    \caption{Integrated System Workflow}
+\end{figure}
+
+\section{Summary}
+The implementation phase successfully translated the theoretical designs into a functional system. By combining the strengths of C++, Python, and React, CryptoForge provides a high-performance and secure platform for modern data protection.

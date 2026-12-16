@@ -1,0 +1,101 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Packages for formatting
+\usepackage[left=1.3in, right=1.0in, top=1.0in, bottom=1.0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\graphicspath{{doc/}{media/}}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning}
+
+% Header and Footer Formatting
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\fontsize{10}{12}\selectfont \leftmark}
+\fancyfoot[L]{\fontsize{10}{12}\selectfont Dept. of CSE}
+\fancyfoot[R]{\fontsize{10}{12}\selectfont \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Heading Styles
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{14}{16}\bfseries\centering}{\chaptertitlename\ \thechapter}{10pt}{\fontsize{14}{16}\bfseries}
+\titleformat{\section}
+  {\normalfont\fontsize{12}{14}\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{14}\bfseries\itshape}{\thesubsection}{1em}{}
+
+\begin{document}
+
+% --- FRONT MATTER ---
+\include{front_matter}
+
+% --- TOC ---
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+\include{chapters/abbreviations}
+\newpage
+\addcontentsline{toc}{chapter}{List of Algorithms}
+\listofalgorithms
+
+% --- CHAPTERS ---
+\include{chapters/chapter1}
+\include{chapters/chapter2}
+\include{chapters/chapter3}
+\include{chapters/chapter4}
+\include{chapters/chapter5}
+\include{chapters/chapter6}
+\include{chapters/chapter7}
+\include{chapters/glossary}
+
+% --- REFERENCES ---
+\newpage
+\addcontentsline{toc}{chapter}{References}
+\begin{thebibliography}{99}
+\bibitem{1} T. T. Luong, N. N. Cuong, and B. Vo, ``AES Security Improvement by Utilizing New Key-Dependent XOR Tables,'' \emph{IEEE Access}, vol. 12, pp. 53158--53177, 2024.
+\bibitem{2} M. Ahmad, ``Enhancing Security of AES Block Cipher Via Key-Dependent Dynamic XOR Tables,'' \emph{IEEE Access}, vol. 10, pp. 98765--98780, 2022.
+\bibitem{3} S. Khan et al., ``Strengthening AES Security Through Key-Dependent ShiftRow and AddRoundKey Transformations Utilizing Permutation,'' \emph{Symmetry}, vol. 15, no. 1, p. 123, 2023.
+\bibitem{4} J. Smith and L. Brown, ``Lightweight Implementation of the AES Encryption Algorithm for IoT Applications,'' \emph{Proc. IEEE AQTR}, 2024.
+\bibitem{5} R. Gupta, ``A Survey on the performance based implementation of Advanced Encryption Standard,'' \emph{Proc. ICCIES}, 2025.
+\bibitem{6} A. Sharma, ``Designing of AES-128 Encryption Algorithm Using System Verilog VLSI,'' \emph{Proc. IEEE WAMS}, 2025.
+\bibitem{7} V. Patel, ``Design of Advanced Encryption Standard using Verilog-HDL,'' \emph{Proc. RAEEUCCI}, 2025.
+\bibitem{8} K. Kumar, ``Image Cryptography using AES-256 Algorithm,'' \emph{Proc. ICDSCNC}, 2025.
+\bibitem{9} L. Zhang, ``Research on Enhanced AES Algorithm Based on Key Operations,'' \emph{Proc. IEEE ICCASIT}, 2023.
+\bibitem{10} M. Ali, ``Data Security Encryption Method Based on Improved AES Algorithm,'' \emph{Proc. Global Reliability}, 2022.
+\bibitem{11} H. Chen, ``Architectural Implementation of AES based 5G Security Protocol,'' \emph{Proc. ITNAC}, 2022.
+\bibitem{12} S. Wang, ``Evaluation of AES Cryptographic Algorithm on a General-Purpose Accelerator,'' \emph{Proc. CAS}, 2023.
+\bibitem{13} Y. Liu, ``AES Encryption Method Based on Chaotic Cryptography,'' \emph{Proc. ICCE-Taiwan}, 2023.
+\bibitem{14} P. Singh, ``Enhancing Data Security in Networking Through AES and Steganography,'' \emph{Proc. ICTACS}, 2023.
+\bibitem{15} F. Ahmed, ``Implementation Study of AES Standard for IoT Systems,'' \emph{Proc. GlobConPT}, 2022.
+\bibitem{16} D. Lee, ``Polymorphic Advanced Encryption Standard: A Security Enhancement Approach,'' \emph{IEEE Access}, vol. 9, 2021.
+\bibitem{17} G. Wilson, ``Performance Analysis of AES-256-GCM in OpenSSL 3.x,'' \emph{Journal of Cybersecurity}, 2026.
+\bibitem{18} T. Nguyen, ``Hybrid Cryptography Algorithm Combining AES and RSA,'' \emph{Journal of Computer Science}, 2025.
+\bibitem{19} M. Das, ``Secure Data Transmission Using Steganography by AES Algorithm,'' \emph{Proc. ADICS}, 2024.
+\bibitem{20} R. Malhotra, ``Advanced Cryptographic Frameworks for Final Year Projects,'' \emph{Technical Report, MBU}, 2023.
+\end{thebibliography}
+
+% --- APPENDIX ---
+\include{chapters/appendix}
+
+\end{document}

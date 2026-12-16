@@ -1,0 +1,345 @@
+\chapter{System Analysis and Design}
+
+\section{Requirement Analysis}
+Requirement analysis is a critical phase in the development of CryptoForge, ensuring that the system meets the needs of its users while maintaining technical feasibility.
+
+\subsection{Functional Requirements}
+The functional requirements define the core actions the system must perform:
+\begin{enumerate}
+    \item \textbf{Encryption Engine}: The system must support AES-128, AES-256, and Key-Dependent XOR encryption.
+    \item \textbf{Decryption Engine}: The system must correctly reverse the encryption using the appropriate key and algorithm.
+    \item \textbf{Key Management}: The system must generate and store Initialization Vectors (IVs) securely for AES-CBC mode.
+    \item \textbf{Fraud Detection}: The system must analyze job postings and provide a fraud/legitimate classification with an accuracy percentage.
+    \item \textbf{Web Interface}: A dashboard must allow users to upload files, enter keys, and view security analytics.
+    \item \textbf{Large File Handling}: The system must process files in chunks to ensure low memory footprint.
+\end{enumerate}
+
+\subsection{Non-Functional Requirements}
+Non-functional requirements specify the quality attributes of the system:
+\begin{itemize}
+    \item \textbf{Security}: Keys and sensitive data must be zeroed out from memory after use.
+    \item \textbf{Performance}: Encryption throughput should exceed 150 MB/s for large files.
+    \item \textbf{Usability}: The web interface should be intuitive, with clear error messages and status updates.
+    \item \textbf{Reliability}: The system must handle edge cases like empty files or invalid keys without crashing.
+    \item \textbf{Scalability}: The ML backend should handle multiple concurrent analysis requests efficiently.
+\end{itemize}
+
+\section{System Architecture}
+CryptoForge follows a layered architecture that decouples the user interface from the underlying security logic.
+
+\subsection{Layered Design}
+\begin{itemize}
+    \item \textbf{Presentation Layer}: Built with React and Vite, providing a responsive and modern dashboard.
+    \item \textbf{Application Layer}: Coordinates between the UI and the specialized engines (Crypto and ML).
+    \item \textbf{Engine Layer}:
+        \begin{itemize}
+            \item \textbf{Crypto Engine}: C++ implementation utilizing OpenSSL for AES and custom logic for XOR.
+            \item \textbf{Neural Engine}: Python-based Random Forest classifier for fraud detection.
+        \end{itemize}
+    \item \textbf{Data Layer}: Handles file I/O operations and model artifact storage.
+\end{itemize}
+
+\section{UML Modeling}
+
+\subsection{Use Case Diagram}
+The Use Case diagram illustrates the interactions between the user and the system's primary functions.
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=2cm, auto]
+        % Define styles
+        \tikzstyle{actor} = [circle, draw, minimum size=1cm, node distance=2.5cm]
+        \tikzstyle{usecase} = [ellipse, draw, minimum width=2.5cm, minimum height=1cm, align=center]
+        
+        % Actors
+        \node[actor] (user) {User};
+        
+        % Use Cases
+        \node[usecase, right=3cm of user] (encrypt) {Encrypt File};
+        \node[usecase, above=1cm of encrypt] (auth) {Enter Key};
+        \node[usecase, below=1cm of encrypt] (decrypt) {Decrypt File};
+        \node[usecase, below=3cm of encrypt] (analyze) {Analyze Fraud};
+        \node[usecase, right=3cm of encrypt] (dashboard) {View Analytics};
+        
+        % Relationships
+        \draw[->] (user) -- (auth);
+        \draw[->] (user) -- (encrypt);
+        \draw[->] (user) -- (decrypt);
+        \draw[->] (user) -- (analyze);
+        \draw[->] (encrypt) -- (dashboard);
+        \draw[->] (decrypt) -- (dashboard);
+        \draw[->] (analyze) -- (dashboard);
+    \end{tikzpicture}
+    \caption{Use Case Diagram for CryptoForge}
+\end{figure}
+
+\subsection{Sequence Diagram: Encryption Process}
+This diagram shows the chronological flow of messages between system components during an encryption task.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[node distance=1.5cm, auto, >=stealth]
+        % Styles
+        \tikzstyle{box} = [rectangle, draw, minimum width=2.5cm, minimum height=0.8cm, fill=blue!5, font=\small\bfseries]
+        \tikzstyle{line} = [draw, dashed, thick]
+        \tikzstyle{msg} = [->, thick, font=\footnotesize]
+        \tikzstyle{active} = [rectangle, draw, fill=gray!20, minimum width=0.2cm]
+        
+        % Lifelines
+        \node[box] (ui) {UI (React)};
+        \node[box, right=3.5cm of ui] (ctrl) {Controller};
+        \node[box, right=3.5cm of ctrl] (eng) {Crypto Engine};
+        \node[box, right=3.5cm of eng] (fs) {File System};
+        
+        % Life lines vertical
+        \draw[line] (ui) -- ++(0,-9);
+        \draw[line] (ctrl) -- ++(0,-9);
+        \draw[line] (eng) -- ++(0,-9);
+        \draw[line] (fs) -- ++(0,-9);
+        
+        % Activations and Messages
+        % 1. Upload
+        \draw[msg] ([yshift=-1cm]ui.south) -- node[above] {Upload File(key, algo)} ([yshift=-1cm]ctrl.south);
+        \node[active, minimum height=7cm, below=1cm of ctrl.south] (ctrl_act) {};
+        
+        % 2. Initiate
+        \draw[msg] ([yshift=-2cm]ctrl.south) -- node[above] {InitContext(key, algo)} ([yshift=-2cm]eng.south);
+        \node[active, minimum height=5cm, below=2cm of eng.south] (eng_act) {};
+        
+        % 3. Read
+        \draw[msg] ([yshift=-3cm]eng.south) -- node[above] {ReadChunks()} ([yshift=-3cm]fs.south);
+        \draw[msg, dashed] ([yshift=-4cm]fs.south) -- node[above] {BinaryData[]} ([yshift=-4cm]eng.south);
+        
+        % 4. Self loop - Process
+        \draw[msg] ([yshift=-5cm]eng.south) -- ++(1,-0.3) -- ++(0,-0.7) -- node[left, xshift=-0.5cm] {Process Blocks} ([yshift=-6cm]eng.south);
+        
+        % 5. Write
+        \draw[msg] ([yshift=-6.5cm]eng.south) -- node[above] {WriteCiphertext()} ([yshift=-6.5cm]fs.south);
+        
+        % 6. Return success
+        \draw[msg, dashed] ([yshift=-7.5cm]eng.south) -- node[above] {SuccessReport} ([yshift=-7.5cm]ctrl.south);
+        \draw[msg] ([yshift=-8.5cm]ctrl.south) -- node[above] {Update Dashboard} ([yshift=-8.5cm]ui.south);
+        
+    \end{tikzpicture}
+    \caption{Sequence Diagram for Encryption Task}
+\end{figure}
+
+\subsection{Class Diagram: Crypto Engine}
+The Class Diagram describes the structural relationships between the primary C++ classes.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[node distance=2.5cm, auto, >=stealth]
+        \tikzstyle{class} = [rectangle, draw, minimum width=3.5cm, minimum height=1.8cm, align=left, fill=green!5, font=\small]
+        
+        \node[class] (manager) {
+            \textbf{CryptoManager}\\
+            \hrule\vspace{1mm}
+            - key: string\\
+            - algorithm: enum\\
+            \hrule\vspace{1mm}
+            + encrypt(file)\\
+            + decrypt(file)
+        };
+        
+        \node[class, below left=2cm and 0.5cm of manager] (aes) {
+            \textbf{AESEngine}\\
+            \hrule\vspace{1mm}
+            - ctx: EVP\_CTX\\
+            - iv: byte[16]\\
+            \hrule\vspace{1mm}
+            + process(buffer)
+        };
+        
+        \node[class, below right=2cm and 0.5cm of manager] (xor) {
+            \textbf{XORGenerator}\\
+            \hrule\vspace{1mm}
+            - table: byte[256]\\
+            \hrule\vspace{1mm}
+            + generateTable(key)\\
+            + xor(data)
+        };
+        
+        \node[class, below=5cm of manager] (io) {
+            \textbf{IOManager}\\
+            \hrule\vspace{1mm}
+            - bufferSize: int\\
+            \hrule\vspace{1mm}
+            + readChunk()\\
+            + writeChunk()
+        };
+        
+        \draw[->, thick] (manager) -- (aes);
+        \draw[->, thick] (manager) -- (xor);
+        \draw[->, thick] (aes) -- (io);
+        \draw[->, thick] (xor) -- (io);
+    \end{tikzpicture}
+    \caption{Class Diagram for the Cryptographic Engine}
+\end{figure}
+
+\section{Data Flow Diagrams}
+
+\subsection{DFD Level 0: Context Diagram}
+The Level 0 DFD shows the entire system as a single process and its interaction with the user.
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=3cm, auto]
+        \tikzstyle{external} = [rectangle, draw, minimum size=1.5cm]
+        \tikzstyle{process} = [circle, draw, minimum size=2.5cm, text width=2cm, align=center]
+        
+        \node[external] (user) {User};
+        \node[process, right=of user] (sys) {CryptoForge Security System};
+        
+        \draw[->] (user) ++(0,0.5) -- node {Files, Keys, Job Text} (sys) ++(0,0.5);
+        \draw[<-] (user) ++(0,-0.5) -- node {Encrypted Data, Fraud Analysis} (sys) ++(0,-0.5);
+    \end{tikzpicture}
+    \caption{DFD Level 0 (Context Diagram)}
+\end{figure}
+
+\subsection{DFD Level 1: Functional Decomposition}
+The Level 1 DFD breaks down the system into its primary sub-processes.
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=2.5cm, auto]
+        \tikzstyle{process} = [circle, draw, minimum size=2cm, align=center, font=\small]
+        \tikzstyle{store} = [rectangle, draw, minimum width=2.5cm, minimum height=1cm, align=center]
+        
+        \node[process] (p1) {1.0\\Key\\Processing};
+        \node[process, right=of p1] (p2) {2.0\\File\\Encryption};
+        \node[process, below=of p1] (p3) {3.0\\Fraud\\Inference};
+        \node[store, right=of p2] (d1) {D1: File System};
+        \node[store, right=of p3] (d2) {D2: ML Model};
+        
+        \draw[->] (p1) -- (p2);
+        \draw[->] (p2) -- (d1);
+        \draw[->] (p3) -- (d2);
+    \end{tikzpicture}
+    \caption{DFD Level 1}
+\end{figure}
+
+\subsection{State Machine Diagram: Encryption Lifecycle}
+The State Machine diagram captures the various states an encryption context undergoes during its execution.
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=2.5cm, auto]
+        \tikzstyle{state} = [rectangle, rounded corners, draw, minimum width=2.5cm, minimum height=1cm, align=center]
+        
+        \node[state] (idle) {IDLE};
+        \node[state, right=of idle] (init) {INITIALIZING};
+        \node[state, right=of init] (proc) {PROCESSING};
+        \node[state, below=of proc] (final) {FINALIZING};
+        \node[state, left=of final] (wiped) {WIPED};
+        
+        \draw[->] (idle) -- node {Key Loaded} (init);
+        \draw[->] (init) -- node {Context Set} (proc);
+        \draw[->] (proc) -- node {Update (Loop)} (proc);
+        \draw[->] (proc) -- node {EOF reached} (final);
+        \draw[->] (final) -- node {Buffer Flush} (wiped);
+        \draw[->] (wiped) -- node {Reset} (idle);
+    \end{tikzpicture}
+    \caption{State Machine Diagram for Encryption Context}
+\end{figure}
+
+\subsection{Deployment Diagram}
+The deployment diagram shows the hardware and software mapping of the CryptoForge system.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[node distance=3.5cm, auto, >=stealth]
+        \tikzstyle{devnode} = [rectangle, draw, minimum width=3.5cm, minimum height=2.5cm, align=center, fill=gray!10, thick]
+        
+        \node[devnode] (client) {
+            \textbf{Client Device}\\
+            \textit{(Browser Node)}\\
+            \hrule\vspace{2mm}
+            React Application\\
+            Three.js Engine\\
+            Vite Bundle
+        };
+        
+        \node[devnode, right=of client] (server) {
+            \textbf{Application Host}\\
+            \textit{(Server Node)}\\
+            \hrule\vspace{2mm}
+            OpenSSL v3.0\\
+            Python Runtime\\
+            Native C++ Binary
+        };
+        
+        \node[devnode, below=of server] (storage) {
+            \textbf{File System}\\
+            \textit{(Data Store)}\\
+            \hrule\vspace{2mm}
+            Encrypted Artifacts\\
+            PKL Model Storage\\
+            System Logs
+        };
+        
+        \draw[<->, ultra thick] (client) -- node[above] {HTTPS / WebSockets} (server);
+        \draw[<->, ultra thick] (server) -- node[right] {OS Filesystem I/O} (storage);
+    \end{tikzpicture}
+    \caption{Deployment Diagram of the CryptoForge System}
+\end{figure}
+
+\section{Requirement Mapping (Traceability)}
+Table 3.1 provides a traceability matrix between the requirements and the system modules.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabularx}{\textwidth}{@{}l X l l@{}}
+        \toprule
+        \textbf{Req ID} & \textbf{Description} & \textbf{Module} & \textbf{Verification} \\ 
+        \midrule
+        FR01 & AES-256 Support & AES Engine & Unit Test TC01 \\ 
+        FR02 & Dynamic XOR & XOR Generator & Security Audit \\ 
+        FR03 & Job Classification & Neural Engine & Accuracy Metric \\ 
+        NFR01 & Large File Handling & IO Manager & Memory Pressure Test \\ 
+        NFR02 & Modern Dashboard & Cyber-Nexus & Usability Review \\ 
+        \bottomrule
+    \end{tabularx}
+    \caption{Requirement Traceability Matrix}
+\end{table}
+
+\section{Project Management}
+
+\subsection{Implementation Schedule (Gantt Chart)}
+The project was executed over a period of 16 weeks. The schedule was divided into four main phases as shown in Table 3.2.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Phase} & \textbf{Duration} & \textbf{Key Deliverables} \\ 
+        \midrule
+        I: Literature Survey & Weeks 1-3 & Comparative Study Report \\ 
+        II: Analysis \& Design & Weeks 4-6 & UML Diagrams, DFDs \\ 
+        III: Implementation & Weeks 7-12 & Crypto Engine, ML Model, React UI \\ 
+        IV: Testing \& Deployment & Weeks 13-16 & Test Reports, Final PDF \\ 
+        \bottomrule
+    \end{tabular}
+    \caption{Project Implementation Phases}
+\end{table}
+
+\subsection{Cost Estimation}
+Table 3.3 provides an estimate of the project costs, including hardware, software, and cloud resources used during development.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Item} & \textbf{Quantity} & \textbf{Estimated Cost (INR)} \\ 
+        \midrule
+        Development Laptops (i7, 16GB) & 4 & 3,20,000 \\ 
+        OpenSSL (Open Source) & 1 & 0 \\ 
+        Cloud Hosting (Azure/AWS) & 1 & 12,000 \\ 
+        Data Sources (Kaggle/Public) & 1 & 0 \\ 
+        Miscellaneous (Documentation) & - & 5,000 \\ 
+        \midrule
+        \textbf{Total} & & \textbf{3,37,000} \\ 
+        \bottomrule
+    \end{tabular}
+    \caption{Project Cost Estimation}
+\end{table}

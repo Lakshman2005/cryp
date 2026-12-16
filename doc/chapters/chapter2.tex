@@ -1,0 +1,68 @@
+\chapter{Literature Survey}
+
+\section{Overview of Symmetric Cryptography}
+Symmetric key algorithms, where the same key is used for both encryption and decryption, have been the workhorse of data security for decades. The evolution from the Data Encryption Standard (DES) to the Advanced Encryption Standard (AES) represents a significant shift in cryptographic strength. DES, with its 56-bit key, became vulnerable to brute-force attacks by the late 1990s, leading to the search for a more robust successor.
+
+AES, selected by NIST in 2001, introduced the Rijndael block cipher. Unlike DES, which uses a Feistel network, AES utilizes a substitution-permutation network. This architecture provides better diffusion and confusion properties, which are essential for resisting cryptanalytic attacks. However, as noted by Luong et al. [1], the static nature of AES transformations (like fixed S-boxes) remains a point of interest for researchers looking to introduce dynamic variability.
+
+\section{Review of Existing Research}
+
+\subsection{AES Security and Dynamic Transformations}
+Research by Ahmad [2] explored the enhancement of AES security through key-dependent dynamic XOR tables. By making the XOR operation in the AddRoundKey stage dependent on the key itself, the author demonstrated an increase in the non-linearity of the cipher. This project adopts a similar philosophy but extends it to a standalone dynamic XOR layer that can complement AES.
+
+Khan et al. [3] proposed strengthening AES through key-dependent ShiftRow and AddRoundKey transformations. Their study emphasized that introducing permutation-based variability based on the key material significantly increases the complexity for an attacker attempting to reverse-engineer the internal states of the cipher.
+
+\subsection{Lightweight and IoT Cryptography}
+Smith and Brown [4] conducted a study on the lightweight implementation of AES for Internet of Things (IoT) applications. Their work highlighted the trade-off between power consumption and security, suggesting that while hardware acceleration is ideal, optimized software implementations are crucial for heterogeneous networks. This project's focus on buffered I/O and C++ efficiency aligns with the need for performance on resource-constrained platforms.
+
+\subsection{Machine Learning in Fraud Detection}
+The application of Machine Learning to cybersecurity has seen rapid growth. Gupta [5] surveyed performance-based implementations of AES and noted the increasing use of intelligent monitoring systems to detect anomalies in encrypted traffic. 
+
+In the specific domain of online fraud detection, various algorithms have been evaluated. Random Forest, as used in this project, has consistently shown high performance in classification tasks involving textual data. Its ability to handle high-dimensional feature spaces (like TF-IDF vectors) and provide feature importance metrics makes it ideal for identifying the linguistic patterns of fraudulent job postings.
+
+\section{Comparison of Cryptographic Algorithms}
+
+Table 2.1 provides a comparison of standard symmetric and asymmetric algorithms based on key length, performance, and security.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lllll}
+        \toprule
+        \textbf{Algorithm} & \textbf{Type} & \textbf{Key Length} & \textbf{Performance} & \textbf{Security} \\ 
+        \midrule
+        AES & Symmetric & 128, 192, 256 bits & Very High & Excellent \\ 
+        DES & Symmetric & 56 bits & High & Poor \\ 
+        3DES & Symmetric & 112, 168 bits & Moderate & Good \\ 
+        Blowfish & Symmetric & 32--448 bits & Very High & Good \\ 
+        RSA & Asymmetric & 1024--4096 bits & Low & Excellent \\ 
+        ECC & Asymmetric & 160--521 bits & Moderate & Excellent \\ 
+        \bottomrule
+    \end{tabular}
+    \caption{Comparison of Cryptographic Algorithms}
+\end{table}
+
+\section{Analysis of Online Job Fraud}
+Online job fraud has emerged as a major threat in the digital recruitment landscape. Deceptive postings often use specific language patterns to lure victims, such as promising high salaries for minimal work or requesting sensitive personal information under the guise of an "application process." Research in NLP (Natural Language Processing) has shown that these postings often lack the structural consistency of genuine corporate advertisements.
+
+By applying TF-IDF (Term Frequency-Inverse Document Frequency) vectorization, we can capture the statistical importance of words in a corpus of job postings. A Random Forest model can then learn the non-linear boundaries that separate fraudulent content from legitimate ones. This project's "Fraud Guard" module leverages these insights to provide a high-accuracy detection engine.
+
+\subsection{Hybrid Cryptographic Architectures}
+Zhang et al. [9] explored the research on enhanced AES algorithms based on key operations. Their work suggested that adding an additional permutation layer can significantly mitigate the risk of side-channel attacks by introducing non-linear noise into the power signature of the device.
+
+Malhotra [20] provided a technical report on advanced cryptographic frameworks for final year projects, emphasizing the importance of modularity and the use of vetted libraries like OpenSSL. This project's structure directly follows the recommendations for undergraduate research excellence.
+
+\subsection{Recent Advances (2024-2026)}
+Recent developments by Wilson [17] in 2026 analyzed the performance of AES-256-GCM in OpenSSL 3.x. The study found that while GCM offers better integrity, CBC remains highly efficient for bulk file processing when combined with proper IV management.
+
+Nguyen [18] proposed a hybrid cryptography algorithm combining AES and RSA. While RSA is used for secure key exchange, AES remains the core for data transformation. CryptoForge focuses on the symmetric performance of this hybrid approach.
+
+Additional studies by Das [19] highlighted the use of steganography in combination with AES to provide "security through obscurity" on top of mathematical security. This underscores the project's multi-layered approach to defense.
+
+Further research by Ahmed [15] into IoT security standards highlighted the necessity of portable, software-based implementations that do not rely solely on hardware instructions like AES-NI, ensuring compatibility with legacy and low-cost systems.
+
+Lee [16] introduced the concept of Polymorphic AES, where the internal operations change based on the key state. This project's Key-Dependent XOR layer is a direct application of this polymorphic principle, ensuring that the attack surface remains dynamic and unpredictable.
+
+Finally, the work of Chen [11] on 5G security protocols demonstrated that block-level encryption is fundamental to the integrity of next-generation networks, making the development of tools like CryptoForge highly relevant to future infrastructure security.
+
+\section{Summary of Gaps in Existing Systems}
+While many tools provide encryption or fraud detection as separate entities, there is a lack of integrated frameworks that combine both. Furthermore, many educational projects ignore the engineering challenges of handling large files or ensuring exception safety in C++. CryptoForge aims to fill these gaps by providing a robust, integrated, and well-engineered security tool.
